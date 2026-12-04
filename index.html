@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPL – Sit down comedy</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem; color: #222; }
+  header { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  h1 { font-size: 1.4rem; margin: 0; }
+  button { padding: .5rem 1rem; border: 0; border-radius: 6px; background: #37003c; color: #fff; cursor: pointer; }
+  #status { color: #666; font-size: .9rem; }
+  .wrap { overflow-x: auto; margin-top: 1.5rem; }
+  table { border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: .4rem .6rem; text-align: right; border-bottom: 1px solid #eee; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f6f6f6; }
+  td.best { font-weight: 700; color: #00a05a; }
+  td.total { font-weight: 700; }
+  small { color: #999; }
+</style>
+</head>
+<body>
+<!-- PLACEHOLDER: wordt later vervangen door het dashboard van je vriend.
+     Het enige dat behouden moet blijven: laadData() + de refresh-knop. -->
+<header>
+  <h1 id="title">FPL</h1>
+  <button id="refresh">Ververs data</button>
+  <span id="status"></span>
+</header>
+<div class="wrap"><table id="tabel"></table></div>
+
+<script>
+async function laadData() {
+  const status = document.getElementById("status");
+  status.textContent = "Laden…";
+  try {
+    const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+    const data = await r.json();
+    renderDashboard(data);
+    status.textContent = "Data van " + new Date(data.updated).toLocaleString("nl-NL");
+  } catch (e) {
+    status.textContent = "Fout bij laden: " + e.message;
+  }
+}
+
+function renderDashboard(data) {
+  document.getElementById("title").textContent = "FPL – " + data.league;
+  const gws = data.teams[0].gameweeks.map(g => g.gw);
+  const best = {};
+  gws.forEach(gw => best[gw] = Math.max(...data.teams.map(t => t.gameweeks.find(g => g.gw === gw)?.points ?? 0)));
+
+  let html = "<tr><th>Team</th>" + gws.map(gw => `<th>GW${gw}</th>`).join("") + "<th>Totaal</th></tr>";
+  data.teams.sort((a, b) => a.rank - b.rank).forEach(t => {
+    html += `<tr><td>${t.rank}. ${t.team}<br><small>${t.manager}</small></td>`;
+    gws.forEach(gw => {
+      const g = t.gameweeks.find(x => x.gw === gw);
+      const hit = g && g.hit ? ` <small>(−${g.hit})</small>` : "";
+      html += `<td class="${g && g.points === best[gw] ? "best" : ""}">${g ? g.points : "–"}${hit}</td>`;
+    });
+    html += `<td class="total">${t.total}</td></tr>`;
+  });
+  document.getElementById("tabel").innerHTML = html;
+}
+
+document.getElementById("refresh").addEventListener("click", laadData);
+laadData();
+</script>
+</body>
+</html>

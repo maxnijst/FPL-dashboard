@@ -1,0 +1,26 @@
+name: Update FPL data
+
+on:
+  schedule:
+    - cron: "30 22 * * *"   # 23:30 NL-tijd in winter (CET); in zomer 00:30 -> dan omzetten naar "30 21 * * *"
+  workflow_dispatch:         # handmatig starten via Actions -> Run workflow
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python fetch_fpl.py
+      - name: Commit data.json
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data.json
+          git diff --staged --quiet || git commit -m "Update FPL data"
+          git push

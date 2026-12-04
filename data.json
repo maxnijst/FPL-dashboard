@@ -1,0 +1,670 @@
+{
+  "league": "Sit down comedy",
+  "updated": "2026-12-04T18:57:05Z",
+  "teams": [
+    {
+      "entry": 240936,
+      "team": "Mukielekiele",
+      "manager": "Sep Drabbels",
+      "rank": 1,
+      "total": 851,
+      "gameweeks": [
+        {
+          "gw": 1,
+          "points": 71,
+          "hit": 0,
+          "total": 71,
+          "bench": 0
+        },
+        {
+          "gw": 2,
+          "points": 108,
+          "hit": 0,
+          "total": 179,
+          "bench": 7
+        },
+        {
+          "gw": 3,
+          "points": 48,
+          "hit": 0,
+          "total": 227,
+          "bench": 15
+        },
+        {
+          "gw": 4,
+          "points": 94,
+          "hit": 0,
+          "total": 321,
+          "bench": 11
+        },
+        {
+          "gw": 5,
+          "points": 66,
+          "hit": 0,
+          "total": 387,
+          "bench": 1
+        },
+        {
+          "gw": 6,
+          "points": 67,
+          "hit": 0,
+          "total": 454,
+          "bench": 7
+        },
+        {
+          "gw": 7,
+          "points": 68,
+          "hit": 0,
+          "total": 522,
+          "bench": 4
+        },
+        {
+          "gw": 8,
+          "points": 62,
+          "hit": 0,
+          "total": 584,
+          "bench": 1
+        },
+        {
+          "gw": 9,
+          "points": 54,
+          "hit": 0,
+          "total": 638,
+          "bench": 16
+        },
+        {
+          "gw": 10,
+          "points": 65,
+          "hit": 0,
+          "total": 703,
+          "bench": 6
+        },
+        {
+          "gw": 11,
+          "points": 36,
+          "hit": 0,
+          "total": 739,
+          "bench": 9
+        },
+        {
+          "gw": 12,
+          "points": 50,
+          "hit": 0,
+          "total": 789,
+          "bench": 11
+        },
+        {
+          "gw": 13,
+          "points": 62,
+          "hit": 0,
+          "total": 851,
+          "bench": 8
+        }
+      ],
+      "chips": [
+        {
+          "chip": "bboost",
+          "gw": 1
+        },
+        {
+          "chip": "3xc",
+          "gw": 3
+        },
+        {
+          "chip": "wildcard",
+          "gw": 4
+        }
+      ]
+    },
+    {
+      "entry": 6189806,
+      "team": "Comebackkid",
+      "manager": "Wesley van den Berg",
+      "rank": 2,
+      "total": 817,
+      "gameweeks": [
+        {
+          "gw": 1,
+          "points": 54,
+          "hit": 0,
+          "total": 54,
+          "bench": 10
+        },
+        {
+          "gw": 2,
+          "points": 108,
+          "hit": 0,
+          "total": 162,
+          "bench": 0
+        },
+        {
+          "gw": 3,
+          "points": 62,
+          "hit": 0,
+          "total": 224,
+          "bench": 14
+        },
+        {
+          "gw": 4,
+          "points": 70,
+          "hit": 0,
+          "total": 294,
+          "bench": 7
+        },
+        {
+          "gw": 5,
+          "points": 35,
+          "hit": 0,
+          "total": 329,
+          "bench": 6
+        },
+        {
+          "gw": 6,
+          "points": 73,
+          "hit": 0,
+          "total": 402,
+          "bench": 12
+        },
+        {
+          "gw": 7,
+          "points": 69,
+          "hit": 0,
+          "total": 471,
+          "bench": 6
+        },
+        {
+          "gw": 8,
+          "points": 45,
+          "hit": 0,
+          "total": 516,
+          "bench": 9
+        },
+        {
+          "gw": 9,
+          "points": 69,
+          "hit": 0,
+          "total": 585,
+          "bench": 25
+        },
+        {
+          "gw": 10,
+          "points": 67,
+          "hit": 0,
+          "total": 652,
+          "bench": 4
+        },
+        {
+          "gw": 11,
+          "points": 44,
+          "hit": 0,
+          "total": 696,
+          "bench": 10
+        },
+        {
+          "gw": 12,
+          "points": 70,
+          "hit": 0,
+          "total": 766,
+          "bench": 12
+        },
+        {
+          "gw": 13,
+          "points": 51,
+          "hit": 0,
+          "total": 817,
+          "bench": 13
+        }
+      ],
+      "chips": [
+        {
+          "chip": "bboost",
+          "gw": 2
+        },
+        {
+          "chip": "3xc",
+          "gw": 3
+        },
+        {
+          "chip": "wildcard",
+          "gw": 9
+        }
+      ]
+    },
+    {
+      "entry": 645453,
+      "team": "Samba FC",
+      "manager": "Jordy Schuur",
+      "rank": 3,
+      "total": 796,
+      "gameweeks": [
+        {
+          "gw": 1,
+          "points": 46,
+          "hit": 0,
+          "total": 46,
+          "bench": 4
+        },
+        {
+          "gw": 2,
+          "points": 103,
+          "hit": 0,
+          "total": 149,
+          "bench": 16
+        },
+        {
+          "gw": 3,
+          "points": 59,
+          "hit": 0,
+          "total": 208,
+          "bench": 12
+        },
+        {
+          "gw": 4,
+          "points": 60,
+          "hit": 0,
+          "total": 268,
+          "bench": 18
+        },
+        {
+          "gw": 5,
+          "points": 54,
+          "hit": 0,
+          "total": 322,
+          "bench": 8
+        },
+        {
+          "gw": 6,
+          "points": 64,
+          "hit": 0,
+          "total": 386,
+          "bench": 8
+        },
+        {
+          "gw": 7,
+          "points": 81,
+          "hit": 0,
+          "total": 467,
+          "bench": 0
+        },
+        {
+          "gw": 8,
+          "points": 58,
+          "hit": 0,
+          "total": 525,
+          "bench": 15
+        },
+        {
+          "gw": 9,
+          "points": 62,
+          "hit": 0,
+          "total": 587,
+          "bench": 22
+        },
+        {
+          "gw": 10,
+          "points": 73,
+          "hit": 0,
+          "total": 660,
+          "bench": 11
+        },
+        {
+          "gw": 11,
+          "points": 43,
+          "hit": 0,
+          "total": 703,
+          "bench": 4
+        },
+        {
+          "gw": 12,
+          "points": 44,
+          "hit": 0,
+          "total": 747,
+          "bench": 9
+        },
+        {
+          "gw": 13,
+          "points": 49,
+          "hit": 0,
+          "total": 796,
+          "bench": 4
+        }
+      ],
+      "chips": [
+        {
+          "chip": "3xc",
+          "gw": 3
+        },
+        {
+          "chip": "wildcard",
+          "gw": 4
+        },
+        {
+          "chip": "bboost",
+          "gw": 7
+        }
+      ]
+    },
+    {
+      "entry": 2711592,
+      "team": "FC Draaifiets",
+      "manager": "Max Nijst",
+      "rank": 4,
+      "total": 784,
+      "gameweeks": [
+        {
+          "gw": 1,
+          "points": 66,
+          "hit": 0,
+          "total": 66,
+          "bench": 4
+        },
+        {
+          "gw": 2,
+          "points": 111,
+          "hit": 0,
+          "total": 177,
+          "bench": 5
+        },
+        {
+          "gw": 3,
+          "points": 55,
+          "hit": 0,
+          "total": 232,
+          "bench": 4
+        },
+        {
+          "gw": 4,
+          "points": 69,
+          "hit": 0,
+          "total": 301,
+          "bench": 0
+        },
+        {
+          "gw": 5,
+          "points": 68,
+          "hit": 0,
+          "total": 369,
+          "bench": 2
+        },
+        {
+          "gw": 6,
+          "points": 73,
+          "hit": 0,
+          "total": 442,
+          "bench": 5
+        },
+        {
+          "gw": 7,
+          "points": 71,
+          "hit": 0,
+          "total": 513,
+          "bench": 6
+        },
+        {
+          "gw": 8,
+          "points": 32,
+          "hit": 0,
+          "total": 545,
+          "bench": 1
+        },
+        {
+          "gw": 9,
+          "points": 71,
+          "hit": 0,
+          "total": 616,
+          "bench": 6
+        },
+        {
+          "gw": 10,
+          "points": 48,
+          "hit": 0,
+          "total": 664,
+          "bench": 3
+        },
+        {
+          "gw": 11,
+          "points": 27,
+          "hit": 0,
+          "total": 691,
+          "bench": 5
+        },
+        {
+          "gw": 12,
+          "points": 43,
+          "hit": 4,
+          "total": 730,
+          "bench": 9
+        },
+        {
+          "gw": 13,
+          "points": 54,
+          "hit": 0,
+          "total": 784,
+          "bench": 7
+        }
+      ],
+      "chips": [
+        {
+          "chip": "3xc",
+          "gw": 3
+        }
+      ]
+    },
+    {
+      "entry": 5673636,
+      "team": "Stofzuiger FC",
+      "manager": "Roel Verhoeven",
+      "rank": 5,
+      "total": 762,
+      "gameweeks": [
+        {
+          "gw": 1,
+          "points": 54,
+          "hit": 0,
+          "total": 54,
+          "bench": 6
+        },
+        {
+          "gw": 2,
+          "points": 116,
+          "hit": 0,
+          "total": 170,
+          "bench": 18
+        },
+        {
+          "gw": 3,
+          "points": 44,
+          "hit": 0,
+          "total": 214,
+          "bench": 15
+        },
+        {
+          "gw": 4,
+          "points": 104,
+          "hit": 0,
+          "total": 318,
+          "bench": 9
+        },
+        {
+          "gw": 5,
+          "points": 44,
+          "hit": 4,
+          "total": 358,
+          "bench": 13
+        },
+        {
+          "gw": 6,
+          "points": 58,
+          "hit": 0,
+          "total": 416,
+          "bench": 8
+        },
+        {
+          "gw": 7,
+          "points": 54,
+          "hit": 0,
+          "total": 470,
+          "bench": 14
+        },
+        {
+          "gw": 8,
+          "points": 42,
+          "hit": 0,
+          "total": 512,
+          "bench": 2
+        },
+        {
+          "gw": 9,
+          "points": 60,
+          "hit": 0,
+          "total": 572,
+          "bench": 12
+        },
+        {
+          "gw": 10,
+          "points": 63,
+          "hit": 0,
+          "total": 635,
+          "bench": 11
+        },
+        {
+          "gw": 11,
+          "points": 30,
+          "hit": 0,
+          "total": 665,
+          "bench": 12
+        },
+        {
+          "gw": 12,
+          "points": 52,
+          "hit": 0,
+          "total": 717,
+          "bench": 10
+        },
+        {
+          "gw": 13,
+          "points": 49,
+          "hit": 4,
+          "total": 762,
+          "bench": 10
+        }
+      ],
+      "chips": [
+        {
+          "chip": "wildcard",
+          "gw": 8
+        }
+      ]
+    },
+    {
+      "entry": 3454185,
+      "team": "Merino's muppets",
+      "manager": "Floris Koenen",
+      "rank": 6,
+      "total": 736,
+      "gameweeks": [
+        {
+          "gw": 1,
+          "points": 62,
+          "hit": 0,
+          "total": 62,
+          "bench": 3
+        },
+        {
+          "gw": 2,
+          "points": 101,
+          "hit": 0,
+          "total": 163,
+          "bench": 8
+        },
+        {
+          "gw": 3,
+          "points": 53,
+          "hit": 0,
+          "total": 216,
+          "bench": 0
+        },
+        {
+          "gw": 4,
+          "points": 65,
+          "hit": 0,
+          "total": 281,
+          "bench": 5
+        },
+        {
+          "gw": 5,
+          "points": 22,
+          "hit": 0,
+          "total": 303,
+          "bench": 10
+        },
+        {
+          "gw": 6,
+          "points": 52,
+          "hit": 0,
+          "total": 355,
+          "bench": 6
+        },
+        {
+          "gw": 7,
+          "points": 74,
+          "hit": 0,
+          "total": 429,
+          "bench": 2
+        },
+        {
+          "gw": 8,
+          "points": 26,
+          "hit": 0,
+          "total": 455,
+          "bench": 7
+        },
+        {
+          "gw": 9,
+          "points": 76,
+          "hit": 0,
+          "total": 531,
+          "bench": 15
+        },
+        {
+          "gw": 10,
+          "points": 54,
+          "hit": 0,
+          "total": 585,
+          "bench": 3
+        },
+        {
+          "gw": 11,
+          "points": 39,
+          "hit": 0,
+          "total": 624,
+          "bench": -3
+        },
+        {
+          "gw": 12,
+          "points": 59,
+          "hit": 0,
+          "total": 683,
+          "bench": 9
+        },
+        {
+          "gw": 13,
+          "points": 53,
+          "hit": 0,
+          "total": 736,
+          "bench": 7
+        }
+      ],
+      "chips": [
+        {
+          "chip": "freehit",
+          "gw": 3
+        },
+        {
+          "chip": "wildcard",
+          "gw": 7
+        }
+      ]
+    }
+  ]
+}
