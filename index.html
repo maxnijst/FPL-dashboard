@@ -3,68 +3,612 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FPL – Sit down comedy</title>
+<title>FPL Standen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  body { font-family: system-ui, sans-serif; margin: 2rem; color: #222; }
-  header { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-  h1 { font-size: 1.4rem; margin: 0; }
-  button { padding: .5rem 1rem; border: 0; border-radius: 6px; background: #37003c; color: #fff; cursor: pointer; }
-  #status { color: #666; font-size: .9rem; }
-  .wrap { overflow-x: auto; margin-top: 1.5rem; }
-  table { border-collapse: collapse; font-size: .9rem; }
-  th, td { padding: .4rem .6rem; text-align: right; border-bottom: 1px solid #eee; white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; }
-  th { background: #f6f6f6; }
-  td.best { font-weight: 700; color: #00a05a; }
-  td.total { font-weight: 700; }
-  small { color: #999; }
+  :root {
+    --bg: #f1f3ef; --card: #fff; --line: #dfe5df; --ink: #14201a; --muted: #67736c;
+    --track: #e8eee8; --accent: #1f7a4a; --best: #dcefe2; --worst: #fbe3df; --red: #b3261e;
+    --band: #e8efe7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 "Barlow", system-ui, sans-serif; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1, h2, .cond { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; letter-spacing: .01em; }
+  h1 { font-size: clamp(64px, 11vw, 104px); line-height: .9; margin: 4px 0 10px; text-transform: uppercase; }
+  h2 { font-size: 30px; margin: 0; text-transform: uppercase; }
+  .eyebrow { font-family: "Barlow Condensed", sans-serif; font-weight: 700; color: var(--accent); letter-spacing: .18em; text-transform: uppercase; font-size: 15px; }
+  .sub { color: var(--muted); font-size: 18px; margin: 0; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .refresh { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .btn { font: 600 15px "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 10px 18px; border-radius: 10px; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .btn:hover { border-color: var(--ink); }
+  .btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.primary:hover { background: #17633b; }
+  .btn.spin .ic { display: inline-block; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #status { color: var(--muted); font-size: 13px; }
+
+  /* Voortgang kwartalen */
+  .progress { display: flex; gap: 18px; margin: 28px 0 26px; }
+  .pq { min-width: 0; cursor: pointer; }
+  .sqs { display: flex; gap: 4px; margin-bottom: 10px; }
+  .sq { flex: 1; height: 26px; border-radius: 4px; background: #dfe5df; transition: transform .15s; }
+  .sq.done { background: #237a4b; }
+  .sq.live { background: repeating-linear-gradient(45deg, #237a4b 0 5px, #3d9a66 5px 10px); }
+  .sq.special { box-shadow: inset 0 0 0 3px var(--ink); }
+  .pq:hover .sq { transform: translateY(-2px); }
+  .pq-t { font: 700 18px "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+  .pq-r { color: var(--muted); font-size: 15px; }
+  .pq-n { font-size: 15px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 32px 36px; margin-bottom: 26px; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .desc { color: var(--muted); margin: 10px 0 22px; }
+  .tabs, .seg { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* Balken */
+  .track { position: relative; height: 12px; background: var(--track); border-radius: 99px; }
+  .track.big { height: 22px; }
+  .track.thin { height: 9px; margin-top: 10px; }
+  .fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 99px; }
+  .mark { position: absolute; top: -9px; bottom: -9px; width: 3px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; opacity: 0; transition: opacity .4s; }
+  .mark.block { width: 12px; margin-left: -6px; top: -8px; bottom: -8px; border-radius: 3px; }
+  .track.done .mark { opacity: 1; }
+  .ball { position: absolute; top: 50%; left: 0; width: 26px; height: 26px; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); transition: opacity .35s; }
+  .track:not(.big) .ball { width: 22px; height: 22px; }
+  .ball.out { opacity: 0; }
+
+  /* Kwartaalstand */
+  .qrow { display: grid; grid-template-columns: 56px 270px 1fr 110px; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .qrow:last-of-type { border-bottom: 0; }
+  .qrank { font: 700 44px/1 "Barlow Condensed", sans-serif; color: #4d5a53; }
+  .who { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 500; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .badge { font: 700 14px "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--red); border: 1.5px solid var(--red); border-radius: 6px; padding: 3px 10px; }
+  .val { text-align: right; }
+  .val b { display: block; font: 700 46px/1 "Barlow Condensed", sans-serif; }
+  .val small { color: var(--muted); font-size: 15px; }
+  .note { background: var(--band); border-radius: 12px; padding: 18px 24px; margin-top: 20px; font-size: 17px; }
+  .empty { padding: 30px 0 10px; color: var(--muted); font-size: 18px; }
+
+  /* Grafiek */
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 99px; padding: 6px 16px; background: #fff; cursor: pointer; font-size: 17px; transition: opacity .2s; }
+  .chip.off { opacity: .35; }
+  #chartBox { position: relative; }
+  #chartBox svg { display: block; width: 100%; overflow: visible; }
+  .line { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; transition: opacity .2s; }
+  .dim .line, .dim .endlab, .dim .enddot { opacity: .15; }
+  .dim .hl { opacity: 1 !important; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; border-radius: 10px; padding: 10px 14px; font-size: 14px; min-width: 170px; opacity: 0; transition: opacity .12s; z-index: 5; }
+  .tip b { font-family: "Barlow Condensed", sans-serif; font-size: 16px; letter-spacing: .06em; }
+  .tip div { display: flex; justify-content: space-between; gap: 14px; }
+
+  /* Tabel */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; margin-top: 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 19px; }
+  th { font: 600 16px "Barlow Condensed", sans-serif; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; padding: 16px 12px; text-align: center; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; padding-left: 16px; position: sticky; left: 0; background: #fff; z-index: 1; border-right: 1px solid var(--line); }
+  td { padding: 16px 12px; text-align: center; border-top: 1px solid var(--line); white-space: nowrap; transition: background .15s; }
+  td.best { background: var(--best); font-weight: 700; }
+  td.worst { background: var(--worst); font-weight: 700; }
+  .qstart { border-left: 3px solid var(--ink); }
+  td.colhl:not(.best):not(.worst), tr:hover td:not(.best):not(.worst):not(:first-child) { background: #f5f7f4; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 22px; }
+  .mini { border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; }
+  .mini .who { font-size: 20px; }
+  .mini p { margin: 8px 0 0; color: var(--muted); font-size: 17px; }
+  .mini p b { font: 700 28px "Barlow Condensed", sans-serif; color: var(--ink); }
+  .foot { color: var(--muted); font-size: 15px; margin-top: 20px; }
+  .lgd { display: flex; gap: 18px; color: var(--muted); font-size: 15px; }
+  .lgd span::before { content: ""; display: inline-block; width: 18px; height: 18px; border-radius: 4px; vertical-align: -4px; margin-right: 8px; background: var(--best); }
+  .lgd span.w::before { background: var(--worst); }
+
+  /* Vorm & constantie */
+  .srow { display: grid; grid-template-columns: 220px 1fr 180px; align-items: center; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .srow:last-child { border-bottom: 0; }
+  .srow .val b { font-size: 34px; }
+  .chk { display: inline-flex; align-items: center; gap: 12px; font-size: 17px; cursor: pointer; margin-top: 8px; }
+  .chk input { width: 22px; height: 22px; accent-color: var(--accent); }
+
+  @media (max-width: 760px) {
+    .card { padding: 22px 18px; }
+    .qrow { grid-template-columns: 36px 1fr auto; grid-template-areas: "r n v" "b b b"; row-gap: 10px; }
+    .qrow .qrank { grid-area: r; font-size: 32px; } .qrow .who { grid-area: n; font-size: 18px; } .qrow .val { grid-area: v; } .qrow .track { grid-area: b; }
+    .val b { font-size: 34px; }
+    .srow { grid-template-columns: 1fr auto; grid-template-areas: "n v" "b b"; row-gap: 10px; }
+    .srow .who { grid-area: n; } .srow .val { grid-area: v; } .srow .bars { grid-area: b; }
+    .progress { flex-direction: column; gap: 14px; }
+    .refresh { align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ball { display: none; } }
 </style>
 </head>
 <body>
-<!-- PLACEHOLDER: wordt later vervangen door het dashboard van je vriend.
-     Het enige dat behouden moet blijven: laadData() + de refresh-knop. -->
-<header>
-  <h1 id="title">FPL</h1>
-  <button id="refresh">Ververs data</button>
-  <span id="status"></span>
-</header>
-<div class="wrap"><table id="tabel"></table></div>
+<main class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow" id="eyebrow">Fantasy Premier League</div>
+      <h1>Standen</h1>
+      <p class="sub" id="sub">Data laden…</p>
+    </div>
+    <div class="refresh">
+      <button class="btn primary" id="refreshBtn"><span class="ic">↻</span> Ververs data</button>
+      <span id="status"></span>
+    </div>
+  </header>
+
+  <section class="progress" id="progress"></section>
+
+  <section class="card" id="cardQuarter">
+    <div class="card-head"><h2>Kwartaalstand</h2><div class="tabs" id="qTabs"></div></div>
+    <p class="desc" id="qDesc"></p>
+    <div id="qRows"></div>
+  </section>
+
+  <section class="card" id="cardChart">
+    <div class="card-head"><h2>Verloop</h2>
+      <div class="seg"><button class="btn" data-mode="pos">Positie</button><button class="btn" data-mode="pts">Punten t.o.v. gemiddelde</button></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="chartBox"><div class="tip" id="tip"></div></div>
+    <p class="desc" id="chartDesc" style="margin-bottom:0"></p>
+  </section>
+
+  <section class="card" id="cardTable">
+    <div class="card-head"><h2>Per speelronde</h2><div class="lgd"><span>Beste score</span><span class="w">Laagste score</span></div></div>
+    <div class="tbl-wrap"><table id="gwTable"></table></div>
+    <div class="cards" id="winCards"></div>
+    <p class="foot" id="tableFoot"></p>
+  </section>
+
+  <section class="card" id="cardForm">
+    <div class="card-head"><h2>Vorm</h2>
+      <div class="seg" id="formSeg"><button class="btn" data-n="3">Laatste 3</button><button class="btn" data-n="5">Laatste 5</button></div>
+    </div>
+    <p class="desc" id="formDesc"></p>
+    <div id="formRows"></div>
+  </section>
+
+  <section class="card" id="cardConst">
+    <div class="card-head"><h2>Constantie</h2></div>
+    <label class="chk" id="specialChk"><input type="checkbox" id="exclSpecial" checked><span id="exclLabel"></span></label>
+    <p class="desc">Lagere standaarddeviatie betekent gelijkmatiger scoren. De CV zet die spreiding af tegen het eigen gemiddelde. Balk toont laagste tot hoogste score, het blokje is het gemiddelde.</p>
+    <div id="constRows"></div>
+  </section>
+</main>
 
 <script>
-async function laadData() {
-  const status = document.getElementById("status");
-  status.textContent = "Laden…";
-  try {
-    const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
-    const data = await r.json();
-    renderDashboard(data);
-    status.textContent = "Data van " + new Date(data.updated).toLocaleString("nl-NL");
-  } catch (e) {
-    status.textContent = "Fout bij laden: " + e.message;
+/* ============ CONFIG – hier pas je namen, kleuren en regels aan ============ */
+const CONFIG = {
+  dataUrl: "data.json",
+  season: "2026-2027",
+  players: {                       // FPL entry-id -> naam + kleur
+    240936:  { name: "Sep",    color: "#1f4fd8" },
+    2711592: { name: "Max",    color: "#b86e00" },
+    645453:  { name: "Jordy",  color: "#7048e8" },
+    6189806: { name: "Wes",    color: "#0e8799" },
+    5673636: { name: "Roel",   color: "#c4265a" },
+    3454185: { name: "Floris", color: "#5a9410" },
+  },
+  fallbackColors: ["#1f4fd8", "#b86e00", "#7048e8", "#0e8799", "#c4265a", "#5a9410", "#555"],
+  quarters: [
+    { n: 1, from: 1,  to: 9 },
+    { n: 2, from: 10, to: 19 },
+    { n: 3, from: 20, to: 28 },
+    { n: 4, from: 29, to: 38 },
+  ],
+  penaltyPlaces: 2,                         // laatste 2 van elk kwartaal krijgen straf
+  specialGws: { 2: "Dubbele speelronde" },  // speelrondes die bij Constantie uitgezet kunnen worden
+};
+
+/* ============ Helpers ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const f1 = n => n.toLocaleString("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const sum = a => a.reduce((s, x) => s + x, 0);
+const mean = a => a.length ? sum(a) / a.length : 0;
+const sd = a => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(sum(a.map(x => (x - m) ** 2)) / (a.length - 1)); };
+const niceStep = (range, count) => { const raw = range / count, mag = 10 ** Math.floor(Math.log10(raw || 1)); for (const m of [1, 2, 5, 10]) if (m * mag >= raw) return m * mag; return 10 * mag; };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const who = (t, extra = "") => `<span class="who"><span class="dot" style="background:${t.color}"></span>${esc(t.name)}${extra}</span>`;
+const joinEn = a => a.length <= 1 ? a.join("") : a.slice(0, -1).join(", ") + " en " + a[a.length - 1];
+
+function rankBy(items, key) { // aflopend, gelijke waarde = gelijke plek
+  const s = [...items].sort((a, b) => key(b) - key(a));
+  let r = 0, prev = null;
+  return s.map((it, i) => { const v = key(it); if (v !== prev) { r = i + 1; prev = v; } return { t: it, v, rank: r }; });
+}
+
+/* ============ Voetbal-symbool ============ */
+(function ballSymbol() {
+  const pent = (cx, cy, r, rot) => [0, 1, 2, 3, 4].map(k => { const a = (rot + k * 72) * Math.PI / 180; return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(" ");
+  let outer = "", lines = "";
+  for (let k = 0; k < 5; k++) {
+    const a = -90 + k * 72, rad = a * Math.PI / 180;
+    outer += `<polygon points="${pent(46 * Math.cos(rad), 46 * Math.sin(rad), 17, a + 180)}"/>`;
+    lines += `<line x1="${(17 * Math.cos(rad)).toFixed(1)}" y1="${(17 * Math.sin(rad)).toFixed(1)}" x2="${(30 * Math.cos(rad)).toFixed(1)}" y2="${(30 * Math.sin(rad)).toFixed(1)}"/>`;
+  }
+  document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <clipPath id="ballClip"><circle r="46"/></clipPath>
+    <symbol id="ball" viewBox="-50 -50 100 100">
+      <circle r="46" fill="#fff"/>
+      <g clip-path="url(#ballClip)" fill="#14201a"><polygon points="${pent(0, 0, 17, -90)}"/>${outer}</g>
+      <g stroke="#14201a" stroke-width="3">${lines}</g>
+      <circle r="46" fill="none" stroke="#14201a" stroke-width="5"/>
+    </symbol></defs></svg>`);
+})();
+
+/* ============ Data ============ */
+let D = null;
+const state = { tab: null, mode: "pos", hidden: new Set(), formN: 3, exclSpecial: true };
+const seen = new Set();
+
+function process(raw) {
+  const special = { ...CONFIG.specialGws };
+  (raw.double_gws || []).forEach(g => { if (!special[g]) special[g] = "Dubbele speelronde"; });
+  const gws = [...new Set(raw.teams.flatMap(t => t.gameweeks.map(g => g.gw)))].sort((a, b) => a - b);
+  const teams = raw.teams.map((t, i) => {
+    const cfg = CONFIG.players[t.entry] || {};
+    const byGw = {};
+    t.gameweeks.forEach(g => byGw[g.gw] = { net: g.points - (g.hit || 0), hit: g.hit || 0, total: g.total });
+    const cum = {}; let prev = 0;
+    gws.forEach(g => { prev = byGw[g] ? byGw[g].total : prev; cum[g] = prev; });
+    return {
+      id: t.entry, team: t.team, manager: t.manager,
+      name: cfg.name || t.manager.split(" ")[0],
+      color: cfg.color || CONFIG.fallbackColors[i % CONFIG.fallbackColors.length],
+      gw: byGw, cum, total: cum[gws[gws.length - 1]] ?? t.total,
+    };
+  });
+  const last = gws[gws.length - 1] || 0;
+  const finished = raw.current_finished !== false || (raw.current_gw && raw.current_gw > last);
+  return { league: raw.league, updated: raw.updated, teams, gws, last, finished, special };
+}
+
+const qOf = gw => CONFIG.quarters.find(q => gw >= q.from && gw <= q.to);
+const qStatus = q => D.last < q.from ? "future" : (D.last > q.to || (D.last === q.to && D.finished)) ? "done" : "running";
+const qScore = (t, q) => sum(D.gws.filter(g => g >= q.from && g <= q.to).map(g => t.gw[g] ? t.gw[g].net : 0));
+const qRanking = q => rankBy(D.teams, t => qScore(t, q));
+const penalized = q => qRanking(q).slice(D.teams.length - CONFIG.penaltyPlaces);
+
+/* ============ Ballen-animatie ============ */
+function rollBars(card, withBall) {
+  card.querySelectorAll(".track").forEach((tr, i) => {
+    const fill = tr.querySelector(".fill");
+    if (!fill) return;
+    const l = +fill.dataset.l || 0, w = +fill.dataset.w || 0;
+    fill.style.left = l + "%";
+    tr.classList.remove("done");
+    if (!withBall || reduced) {
+      fill.style.transition = "width .6s cubic-bezier(.2,.8,.2,1)";
+      requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = w + "%"; }));
+      setTimeout(() => tr.classList.add("done"), 450);
+      return;
+    }
+    fill.style.transition = "none";
+    fill.style.width = "0%";
+    const ball = document.createElement("span");
+    ball.className = "ball";
+    ball.innerHTML = '<svg viewBox="-50 -50 100 100" width="100%" height="100%"><use href="#ball"/></svg>';
+    tr.appendChild(ball);
+    const width = tr.getBoundingClientRect().width, r = ball.getBoundingClientRect().width / 2 || 12;
+    const dur = 900 + w * 9, start = performance.now() + i * 110;
+    ball.style.left = (l / 100 * width) + "px";
+    (function step(now) {
+      const t = Math.min(1, Math.max(0, (now - start) / dur)), e = 1 - Math.pow(1 - t, 3);
+      const cur = w * e, dist = cur / 100 * width;
+      fill.style.width = cur + "%";
+      ball.style.left = (l / 100 * width + dist) + "px";
+      ball.style.transform = `translate(-50%,-50%) rotate(${(dist / r) * 180 / Math.PI}deg)`;
+      if (t < 1) requestAnimationFrame(step);
+      else { tr.classList.add("done"); setTimeout(() => ball.classList.add("out"), 250); setTimeout(() => ball.remove(), 700); }
+    })(performance.now());
+  });
+}
+
+function reveal(id, first) {
+  const card = document.getElementById(id);
+  rollBars(card, first);
+  if (id === "cardChart") drawLines(first);
+}
+const io = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting && !seen.has(en.target.id)) { seen.add(en.target.id); io.unobserve(en.target); reveal(en.target.id, true); }
+}), { threshold: 0.3 });
+const afterRender = id => { if (seen.has(id)) reveal(id, false); };
+
+/* ============ Kop + voortgang ============ */
+function renderHeader() {
+  $("#eyebrow").textContent = `Fantasy Premier League ${CONFIG.season} · ${D.league}`;
+  const q = qOf(D.last);
+  $("#sub").textContent = q
+    ? `${D.finished ? "Stand na" : "Tussenstand tijdens"} GW${D.last}. Kwartaal ${q.n} van ${CONFIG.quarters.length}, ronde ${D.last - q.from + 1} van ${q.to - q.from + 1}.`
+    : `Stand na GW${D.last}.`;
+  $("#progress").innerHTML = CONFIG.quarters.map(q => {
+    let sq = "";
+    for (let g = q.from; g <= q.to; g++) {
+      const c = ["sq"];
+      if (g <= D.last) c.push(g === D.last && !D.finished ? "live" : "done");
+      if (D.special[g]) c.push("special");
+      sq += `<span class="${c.join(" ")}" title="GW${g}${D.special[g] ? " · " + D.special[g] : ""}"></span>`;
+    }
+    const st = qStatus(q);
+    const note = st === "done" ? "Straf: " + joinEn(penalized(q).map(r => r.t.name).sort((a, b) => a.localeCompare(b, "nl")))
+      : st === "running" ? `Loopt, nog ${q.to - D.last + (D.finished ? 0 : 1)} te gaan` : `Start bij GW${q.from}`;
+    return `<div class="pq" data-q="${q.n}" style="flex:${q.to - q.from + 1}"><div class="sqs">${sq}</div>
+      <div class="pq-t">Kwartaal ${q.n}</div><div class="pq-r">GW${q.from} t/m GW${q.to}</div><div class="pq-n">${note}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".pq").forEach(el => el.onclick = () => {
+    state.tab = el.dataset.q; renderQuarter();
+    $("#cardQuarter").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
+/* ============ Kwartaalstand ============ */
+function renderQuarter() {
+  const n = D.teams.length, pen = CONFIG.penaltyPlaces;
+  $("#qTabs").innerHTML = CONFIG.quarters.map(q => `<button class="btn ${state.tab == q.n ? "on" : ""}" data-tab="${q.n}">Kwartaal ${q.n}</button>`).join("")
+    + `<button class="btn ${state.tab === "T" ? "on" : ""}" data-tab="T">Totaal</button>`;
+  document.querySelectorAll("#qTabs .btn").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; renderQuarter(); });
+
+  if (state.tab === "T") {
+    $("#qDesc").textContent = "Totaalklassement over alle gespeelde rondes.";
+    $("#qRows").innerHTML = rowsHtml(rankBy(D.teams, t => t.total), null);
+  } else {
+    const q = CONFIG.quarters.find(x => x.n == state.tab), st = qStatus(q);
+    $("#qDesc").textContent = `GW${q.from} t/m GW${q.to}. In elk kwartaal krijgen de nummers ${n - pen + 1} en ${n} een straf.`;
+    if (st === "future") {
+      $("#qRows").innerHTML = `<div class="empty">Kwartaal ${q.n} start bij GW${q.from}.</div>`;
+    } else {
+      const ranking = qRanking(q);
+      let html = rowsHtml(ranking, st);
+      const left = q.to - D.last + (D.finished ? 0 : 1);
+      const zone = ranking.slice(n - pen), safe = ranking[n - pen - 1];
+      if (st === "running") {
+        const ordinal = i => i === n - 1 ? "laatste" : `${i + 1}e`;
+        let txt = `Nu in de straf-zone: ${[...zone].reverse().map(r => `${esc(r.t.name)} (${ordinal(ranking.indexOf(r))})`).join(" en ")}. Nog ${left} ronde${left === 1 ? "" : "s"} te gaan.`;
+        if (left > 0 && safe) zone.forEach(r => {
+          const diff = safe.v - r.v;
+          txt += ` ${esc(r.t.name)} heeft ${diff} punt${diff === 1 ? "" : "en"} nodig op ${esc(safe.t.name)} (${n - pen}e), gemiddeld ${f1(diff / left)} per ronde meer.`;
+        });
+        html += `<div class="note">${txt}</div>`;
+      } else {
+        html += `<div class="note">Kwartaal afgerond. Straf voor ${joinEn(zone.map(r => esc(r.t.name)))}.</div>`;
+      }
+      $("#qRows").innerHTML = html;
+    }
+  }
+  afterRender("cardQuarter");
+
+  function rowsHtml(ranking, st) {
+    const top = ranking[0] ? ranking[0].v : 1;
+    return ranking.map((r, i) => {
+      const badge = st && i >= n - pen ? `<span class="badge">${st === "done" ? "Straf" : "Straf-zone"}</span>` : "";
+      const behind = i === 0 ? "" : `<small>${top - r.v} achter</small>`;
+      return `<div class="qrow"><div class="qrank">${r.rank}</div>${who(r.t, badge)}
+        <div class="track big"><div class="fill" data-w="${top > 0 ? Math.max(0, r.v / top * 100) : 0}" style="background:${r.t.color}"></div></div>
+        <div class="val"><b>${r.v}</b>${behind}</div></div>`;
+    }).join("");
   }
 }
 
-function renderDashboard(data) {
-  document.getElementById("title").textContent = "FPL – " + data.league;
-  const gws = data.teams[0].gameweeks.map(g => g.gw);
-  const best = {};
-  gws.forEach(gw => best[gw] = Math.max(...data.teams.map(t => t.gameweeks.find(g => g.gw === gw)?.points ?? 0)));
-
-  let html = "<tr><th>Team</th>" + gws.map(gw => `<th>GW${gw}</th>`).join("") + "<th>Totaal</th></tr>";
-  data.teams.sort((a, b) => a.rank - b.rank).forEach(t => {
-    html += `<tr><td>${t.rank}. ${t.team}<br><small>${t.manager}</small></td>`;
-    gws.forEach(gw => {
-      const g = t.gameweeks.find(x => x.gw === gw);
-      const hit = g && g.hit ? ` <small>(−${g.hit})</small>` : "";
-      html += `<td class="${g && g.points === best[gw] ? "best" : ""}">${g ? g.points : "–"}${hit}</td>`;
-    });
-    html += `<td class="total">${t.total}</td></tr>`;
+/* ============ Verloop (lijngrafiek) ============ */
+function seriesFor(mode) {
+  const out = {};
+  D.teams.forEach(t => out[t.id] = []);
+  D.gws.forEach(g => {
+    if (mode === "pos") rankBy(D.teams, t => t.cum[g]).forEach(r => out[r.t.id].push({ g, y: r.rank, total: r.v }));
+    else { const avg = mean(D.teams.map(t => t.cum[g])); D.teams.forEach(t => out[t.id].push({ g, y: t.cum[g] - avg, total: t.cum[g] })); }
   });
-  document.getElementById("tabel").innerHTML = html;
+  return out;
 }
 
-document.getElementById("refresh").addEventListener("click", laadData);
-laadData();
+function renderChart(animate) {
+  const box = $("#chartBox"), W = box.clientWidth || 900, narrow = W < 600;
+  const H = narrow ? 320 : 440, m = { l: 44, r: narrow ? 64 : 90, t: 40, b: 40 };
+  const gws = D.gws, n = D.teams.length, S = seriesFor(state.mode);
+  const g0 = gws[0], g1 = gws[gws.length - 1];
+  const x = g => m.l + (g1 === g0 ? 0.5 : (g - g0) / (g1 - g0)) * (W - m.l - m.r);
+  let y, ticks;
+  if (state.mode === "pos") {
+    y = r => m.t + (r - 1) / Math.max(1, n - 1) * (H - m.t - m.b);
+    ticks = Array.from({ length: n }, (_, i) => ({ v: i + 1, lab: i + 1 }));
+  } else {
+    const vis = D.teams.filter(t => !state.hidden.has(t.id)).flatMap(t => S[t.id].map(p => p.y));
+    let lo = Math.min(0, ...vis), hi = Math.max(0, ...vis);
+    const step = niceStep(hi - lo || 10, 5); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+    y = v => m.t + (hi - v) / (hi - lo || 1) * (H - m.t - m.b);
+    ticks = []; for (let v = lo; v <= hi + 1e-9; v += step) ticks.push({ v, lab: v > 0 ? "+" + v : v });
+  }
+  let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Verloop per speelronde">`;
+  // kwartaal-banden
+  CONFIG.quarters.forEach(q => {
+    if (q.to < g0 || q.from > g1) return;
+    const x0 = q.from <= g0 ? x(g0) : x(q.from - 0.5), x1 = q.to >= g1 ? x(g1) : x(q.to + 0.5);
+    const cur = q === qOf(D.last);
+    if (cur) svg += `<rect x="${x0}" y="${m.t - 28}" width="${x1 - x0}" height="${H - m.t - m.b + 36}" fill="var(--band)"/>`;
+    svg += `<text x="${(x0 + x1) / 2}" y="${m.t - 12}" text-anchor="middle" fill="#67736c" font-size="14">K${q.n}</text>`;
+  });
+  ticks.forEach(tk => svg += `<line x1="${m.l - 6}" x2="${W - m.r}" y1="${y(tk.v)}" y2="${y(tk.v)}" stroke="${tk.v === 0 && state.mode === "pts" ? "#b9c3bb" : "#e6ebe6"}"/>
+    <text x="${m.l - 14}" y="${y(tk.v) + 5}" text-anchor="end" fill="#67736c" font-size="14">${tk.lab}</text>`);
+  gws.forEach((g, i) => { if (!narrow || i % 2 === 0 || g === g1) svg += `<text x="${x(g)}" y="${H - 10}" text-anchor="middle" fill="#67736c" font-size="14">${g}</text>`; });
+  // lijnen
+  const visible = D.teams.filter(t => !state.hidden.has(t.id));
+  visible.forEach(t => {
+    const d = S[t.id].map((p, i) => `${i ? "L" : "M"}${x(p.g).toFixed(1)},${y(p.y).toFixed(1)}`).join("");
+    svg += `<path class="line" data-id="${t.id}" d="${d}" stroke="${t.color}"/>`;
+  });
+  // eindlabels zonder overlap
+  const labs = visible.map(t => ({ t, y0: y(S[t.id][S[t.id].length - 1].y) })).sort((a, b) => a.y0 - b.y0);
+  labs.forEach((l, i) => { l.y = i ? Math.max(l.y0, labs[i - 1].y + 17) : l.y0; });
+  for (let i = labs.length - 1; i >= 0; i--) { const maxY = i === labs.length - 1 ? H - m.b + 8 : labs[i + 1].y - 17; if (labs[i].y > maxY) labs[i].y = maxY; }
+  labs.forEach(l => svg += `<circle class="enddot" data-id="${l.t.id}" cx="${x(g1)}" cy="${l.y0}" r="6" fill="${l.t.color}"/>
+    <text class="endlab" data-id="${l.t.id}" x="${x(g1) + 14}" y="${l.y + 5}" fill="${l.t.color}" font-size="17" font-weight="600">${esc(l.t.name)}</text>`);
+  svg += `<line id="guide" x1="0" x2="0" y1="${m.t - 20}" y2="${H - m.b}" stroke="#14201a" stroke-dasharray="3 4" opacity="0"/>
+    <rect id="hover" x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent"/></svg>`;
+  box.querySelector("svg")?.remove();
+  box.insertAdjacentHTML("afterbegin", svg);
+
+  const pending = !seen.has("cardChart") || animate;
+  box.querySelectorAll(".line").forEach(p => {
+    const len = p.getTotalLength(); p.dataset.len = len;
+    if (pending) { p.style.strokeDasharray = len; p.style.strokeDashoffset = len; }
+  });
+  if (pending) box.querySelectorAll(".enddot,.endlab").forEach(e => e.style.opacity = 0);
+  if (seen.has("cardChart") && animate) drawLines(true);
+
+  // tooltip
+  const tip = $("#tip"), guide = box.querySelector("#guide"), hov = box.querySelector("#hover");
+  hov.onmousemove = ev => {
+    const rect = box.getBoundingClientRect(), px = (ev.clientX - rect.left) * (W / rect.width);
+    const g = gws.reduce((b, c) => Math.abs(x(c) - px) < Math.abs(x(b) - px) ? c : b, g0);
+    guide.setAttribute("x1", x(g)); guide.setAttribute("x2", x(g)); guide.setAttribute("opacity", .5);
+    const rows = visible.map(t => ({ t, p: S[t.id].find(p => p.g === g) })).sort((a, b) => state.mode === "pos" ? a.p.y - b.p.y : b.p.y - a.p.y);
+    tip.innerHTML = `<b>GW${g}${D.special[g] ? " · " + D.special[g] : ""}</b>` + rows.map(r => {
+      const sc = r.t.gw[g] ? r.t.gw[g].net : "–";
+      const v = state.mode === "pos" ? `${r.p.y}e · ${r.p.total}` : `${r.p.y >= 0 ? "+" : ""}${f1(r.p.y)}`;
+      return `<div><span style="color:${r.t.color}">●</span><span style="flex:1">${esc(r.t.name)} <span style="opacity:.6">(${sc})</span></span><span>${v}</span></div>`;
+    }).join("");
+    const sx = rect.width / W, left = x(g) * sx;
+    tip.style.left = (left + 190 > rect.width ? left - 190 : left + 14) + "px";
+    tip.style.top = "30px"; tip.style.opacity = 1;
+  };
+  hov.onmouseleave = () => { tip.style.opacity = 0; guide.setAttribute("opacity", 0); };
+
+  $("#chartDesc").textContent = state.mode === "pos"
+    ? "Positie in het totaalklassement na elke ronde. Boven is eerste plek."
+    : "Totaalpunten ten opzichte van het gemiddelde van de competitie na elke ronde.";
+}
+
+function drawLines(animate) {
+  const box = $("#chartBox");
+  box.querySelectorAll(".line").forEach((p, i) => {
+    if (!p.dataset.len) return;
+    if (animate && !reduced) {
+      p.style.transition = `stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1) ${i * 0.12}s`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { p.style.strokeDashoffset = 0; }));
+    } else { p.style.transition = "none"; p.style.strokeDashoffset = 0; }
+  });
+  box.querySelectorAll(".enddot,.endlab").forEach(e => {
+    e.style.transition = animate && !reduced ? "opacity .4s 1.7s" : "none";
+    requestAnimationFrame(() => { e.style.opacity = ""; });
+  });
+}
+
+function renderLegend() {
+  $("#legend").innerHTML = rankBy(D.teams, t => t.total).map(r =>
+    `<span class="chip ${state.hidden.has(r.t.id) ? "off" : ""}" data-id="${r.t.id}" title="Klik om te tonen/verbergen"><span class="dot" style="background:${r.t.color}"></span>${esc(r.t.name)}</span>`).join("");
+  document.querySelectorAll("#legend .chip").forEach(c => {
+    const id = +c.dataset.id;
+    c.onclick = () => { state.hidden.has(id) ? state.hidden.delete(id) : state.hidden.add(id); renderLegend(); renderChart(false); };
+    c.onmouseenter = () => { if (state.hidden.has(id)) return; const b = $("#chartBox"); b.classList.add("dim"); b.querySelectorAll(`[data-id="${id}"]`).forEach(e => e.classList.add("hl")); };
+    c.onmouseleave = () => { const b = $("#chartBox"); b.classList.remove("dim"); b.querySelectorAll(".hl").forEach(e => e.classList.remove("hl")); };
+  });
+  document.querySelectorAll("#cardChart [data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === state.mode));
+}
+
+/* ============ Per speelronde ============ */
+function renderTable() {
+  const order = rankBy(D.teams, t => t.total).map(r => r.t), gws = D.gws;
+  const best = {}, worst = {};
+  gws.forEach(g => { const v = order.filter(t => t.gw[g]).map(t => t.gw[g].net); best[g] = Math.max(...v); worst[g] = Math.min(...v); });
+  const qStart = g => g !== gws[0] && CONFIG.quarters.some(q => q.from === g) ? "qstart" : "";
+  let html = `<thead><tr><th>Speler</th>${gws.map(g => `<th class="${qStart(g)}" data-g="${g}">GW${g}${D.special[g] ? "<sup>d</sup>" : ""}</th>`).join("")}</tr></thead><tbody>`;
+  const wins = {}, lows = {};
+  order.forEach(t => {
+    wins[t.id] = 0; lows[t.id] = 0;
+    html += `<tr><td>${who(t)}</td>` + gws.map(g => {
+      const s = t.gw[g]; if (!s) return `<td class="${qStart(g)}" data-g="${g}">–</td>`;
+      const c = [qStart(g)];
+      if (s.net === best[g]) { c.push("best"); wins[t.id]++; } else if (s.net === worst[g]) { c.push("worst"); lows[t.id]++; }
+      return `<td class="${c.join(" ")}" data-g="${g}" title="${esc(t.name)} · GW${g}: ${s.net}${s.hit ? ` (incl. −${s.hit})` : ""}">${s.net}${s.hit ? "*" : ""}</td>`;
+    }).join("") + "</tr>";
+  });
+  $("#gwTable").innerHTML = html + "</tbody>";
+  $("#gwTable").onmouseover = e => { const g = e.target.closest("[data-g]")?.dataset.g; $("#gwTable").querySelectorAll("td").forEach(td => td.classList.toggle("colhl", td.dataset.g === g)); };
+  $("#gwTable").onmouseleave = () => $("#gwTable").querySelectorAll(".colhl").forEach(td => td.classList.remove("colhl"));
+
+  $("#winCards").innerHTML = order.map(t => `<div class="mini">${who(t)}<p><b>${wins[t.id]}</b> winst · <b>${lows[t.id]}</b> laagste</p></div>`).join("");
+
+  const sp = Object.entries(D.special).filter(([g]) => gws.includes(+g)).map(([g, l]) => `<sup>d</sup> ${esc(l)} (GW${g}).`);
+  const hits = order.map(t => ({ t, h: gws.filter(g => t.gw[g] && t.gw[g].hit) })).filter(x => x.h.length)
+    .map(x => `${esc(x.t.name)} ${x.h.map(g => `GW${g} (−${x.t.gw[g].hit})`).join(", ")}`);
+  $("#tableFoot").innerHTML = [...sp, hits.length ? `* Strafpunten voor extra transfers: ${hits.join("; ")}. De score is inclusief de strafpunten.` : "",
+    "Bij gelijkspel telt de ronde voor iedereen die gelijk eindigt."].filter(Boolean).join(" ");
+}
+
+/* ============ Vorm ============ */
+function renderForm() {
+  const N = state.formN;
+  document.querySelectorAll("#formSeg .btn").forEach(b => b.classList.toggle("on", +b.dataset.n === N));
+  $("#formDesc").textContent = `Gemiddelde van de laatste ${N} rondes. Het streepje is het seizoensgemiddelde.`;
+  const rows = D.teams.map(t => {
+    const played = D.gws.filter(g => t.gw[g]);
+    const form = mean(played.slice(-N).map(g => t.gw[g].net)), season = played.length ? t.total / played.length : 0;
+    return { t, form, season };
+  }).sort((a, b) => b.form - a.form);
+  const scale = Math.ceil(Math.max(...rows.flatMap(r => [r.form, r.season])) / 10) * 10 || 10;
+  $("#formRows").innerHTML = rows.map(r => {
+    const d = r.form - r.season, arrow = d < 0 ? "▼" : "▲";
+    return `<div class="srow">${who(r.t)}<div class="bars"><div class="track"><div class="fill" data-w="${r.form / scale * 100}" style="background:${r.t.color}"></div>
+      <span class="mark" style="left:${r.season / scale * 100}%"></span></div></div>
+      <div class="val"><b>${f1(r.form)}</b><small>${arrow} ${f1(Math.abs(d))} t.o.v. ${f1(r.season)}</small></div></div>`;
+  }).join("");
+  afterRender("cardForm");
+}
+
+/* ============ Constantie ============ */
+function renderConst() {
+  const sp = Object.keys(D.special).map(Number).filter(g => D.gws.includes(g));
+  $("#specialChk").style.display = sp.length ? "" : "none";
+  $("#exclLabel").textContent = sp.map(g => `${D.special[g]} (GW${g})`).join(", ") + " niet meetellen";
+  const rows = D.teams.map(t => {
+    const s = D.gws.filter(g => t.gw[g] && !(state.exclSpecial && D.special[g])).map(g => t.gw[g].net);
+    const m = mean(s), dev = sd(s);
+    return { t, m, dev, cv: m ? dev / m * 100 : 0, min: Math.min(...s), max: Math.max(...s) };
+  }).sort((a, b) => a.dev - b.dev);
+  const sdScale = Math.ceil(Math.max(...rows.map(r => r.dev)) / 5) * 5 || 5;
+  const rScale = Math.ceil(Math.max(...rows.map(r => r.max)) / 10) * 10 || 10;
+  $("#constRows").innerHTML = rows.map(r => `<div class="srow">${who(r.t)}<div class="bars">
+      <div class="track"><div class="fill" data-w="${r.dev / sdScale * 100}" style="background:${r.t.color}"></div></div>
+      <div class="track thin"><div class="fill" data-l="${r.min / rScale * 100}" data-w="${(r.max - r.min) / rScale * 100}" style="background:${r.t.color};opacity:.55"></div>
+        <span class="mark block" style="left:${r.m / rScale * 100}%"></span></div></div>
+      <div class="val"><b>${f1(r.dev)}</b><small>CV ${f1(r.cv)}% · ${r.min}-${r.max}</small></div></div>`).join("");
+  afterRender("cardConst");
+}
+
+/* ============ Laden & verversen ============ */
+function renderAll(animateChart) {
+  renderHeader(); renderQuarter(); renderLegend(); renderChart(animateChart); renderTable(); renderForm(); renderConst();
+}
+
+async function load() {
+  const btn = $("#refreshBtn"), status = $("#status");
+  btn.classList.add("spin"); btn.disabled = true; status.textContent = "Laden…";
+  try {
+    const r = await fetch(CONFIG.dataUrl + "?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const first = !D;
+    D = process(await r.json());
+    if (!state.tab) { const q = qOf(D.last); state.tab = String(q ? q.n : "T"); }
+    renderAll(!first);
+    status.textContent = "Data van " + new Date(D.updated).toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short" });
+    if (first) ["cardQuarter", "cardChart", "cardForm", "cardConst"].forEach(id => io.observe(document.getElementById(id)));
+  } catch (e) {
+    status.textContent = "Fout bij laden: " + e.message;
+  } finally { btn.classList.remove("spin"); btn.disabled = false; }
+}
+
+$("#refreshBtn").onclick = load;
+document.querySelectorAll("#cardChart [data-mode]").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; renderLegend(); renderChart(true); });
+document.querySelectorAll("#formSeg .btn").forEach(b => b.onclick = () => { state.formN = +b.dataset.n; renderForm(); });
+$("#exclSpecial").onchange = e => { state.exclSpecial = e.target.checked; renderConst(); };
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => D && renderChart(false), 150); });
+load();
 </script>
 </body>
 </html>
