@@ -15,6 +15,13 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 "Barlow", system-ui, sans-serif; }
+  nav { position:sticky; top:0; z-index:10; background:var(--ink); color:#fff; }
+  nav .in { max-width:1120px; margin:0 auto; padding:0 20px; display:flex; align-items:center; gap:28px; height:58px; }
+  nav .logo { font:700 20px "Barlow Condensed",sans-serif; letter-spacing:.06em; text-transform:uppercase; margin-right:auto; }
+  nav .logo span { color:#7fd3a3; }
+  nav a { color:#c9d3cc; text-decoration:none; font:600 17px "Barlow Condensed",sans-serif; letter-spacing:.1em; text-transform:uppercase; height:58px; display:flex; align-items:center; border-bottom:3px solid transparent; }
+  nav a.on { color:#fff; border-bottom-color:#7fd3a3; }
+  @media (max-width:760px) { nav .in { gap:16px; } nav .logo { font-size:16px; } nav a { font-size:15px; } }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
   h1, h2, .cond { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; letter-spacing: .01em; }
   h1 { font-size: clamp(64px, 11vw, 104px); line-height: .9; margin: 4px 0 10px; text-transform: uppercase; }
@@ -126,9 +133,11 @@
     .refresh { align-items: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) { .ball { display: none; } }
+  @media (max-width:520px) { #navLeague { display:none !important; } nav .in { gap:14px; } }
 </style>
 </head>
 <body>
+<nav><div class="in"><div class="logo">FPL <span>·</span> <span id="navLeague" style="color:inherit">Competitie</span></div><a href="index.html" class="on">Standen</a><a href="stats.html">Statistieken</a></div></nav>
 <main class="wrap">
   <header class="top">
     <div>
@@ -324,6 +333,7 @@ const afterRender = id => { if (seen.has(id)) reveal(id, false); };
 /* ============ Kop + voortgang ============ */
 function renderHeader() {
   $("#eyebrow").textContent = `Fantasy Premier League ${CONFIG.season} · ${D.league}`;
+  $("#navLeague").textContent = D.league;
   const q = qOf(D.last);
   $("#sub").textContent = q
     ? `${D.finished ? "Stand na" : "Tussenstand tijdens"} GW${D.last}. Kwartaal ${q.n} van ${CONFIG.quarters.length}, ronde ${D.last - q.from + 1} van ${q.to - q.from + 1}.`
