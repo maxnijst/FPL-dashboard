@@ -1,8 +1,8 @@
 {
   "league": "Sit down comedy",
-  "updated": "2026-12-05T03:42:03Z",
-  "current_gw": 13,
-  "current_finished": true,
+  "updated": "2026-12-06T03:22:22Z",
+  "current_gw": 14,
+  "current_finished": false,
   "double_gws": [],
   "teams": [
     {
@@ -10,7 +10,7 @@
       "team": "Mukielekiele",
       "manager": "Sep Drabbels",
       "rank": 1,
-      "total": 851,
+      "total": 886,
       "gameweeks": [
         {
           "gw": 1,
@@ -102,6 +102,13 @@
           "hit": 0,
           "total": 851,
           "bench": 8
+        },
+        {
+          "gw": 14,
+          "points": 35,
+          "hit": 0,
+          "total": 886,
+          "bench": 10
         }
       ],
       "chips": [
@@ -124,7 +131,7 @@
       "team": "Comebackkid",
       "manager": "Wesley van den Berg",
       "rank": 2,
-      "total": 817,
+      "total": 872,
       "gameweeks": [
         {
           "gw": 1,
@@ -216,6 +223,13 @@
           "hit": 0,
           "total": 817,
           "bench": 13
+        },
+        {
+          "gw": 14,
+          "points": 55,
+          "hit": 0,
+          "total": 872,
+          "bench": 13
         }
       ],
       "chips": [
@@ -238,7 +252,7 @@
       "team": "Samba FC",
       "manager": "Jordy Schuur",
       "rank": 3,
-      "total": 796,
+      "total": 848,
       "gameweeks": [
         {
           "gw": 1,
@@ -330,6 +344,13 @@
           "hit": 0,
           "total": 796,
           "bench": 4
+        },
+        {
+          "gw": 14,
+          "points": 52,
+          "hit": 0,
+          "total": 848,
+          "bench": 12
         }
       ],
       "chips": [
@@ -344,6 +365,10 @@
         {
           "chip": "bboost",
           "gw": 7
+        },
+        {
+          "chip": "freehit",
+          "gw": 14
         }
       ]
     },
@@ -352,7 +377,7 @@
       "team": "FC Draaifiets",
       "manager": "Max Nijst",
       "rank": 4,
-      "total": 784,
+      "total": 843,
       "gameweeks": [
         {
           "gw": 1,
@@ -444,6 +469,13 @@
           "hit": 0,
           "total": 784,
           "bench": 7
+        },
+        {
+          "gw": 14,
+          "points": 59,
+          "hit": 0,
+          "total": 843,
+          "bench": 4
         }
       ],
       "chips": [
@@ -458,7 +490,7 @@
       "team": "Stofzuiger FC",
       "manager": "Roel Verhoeven",
       "rank": 5,
-      "total": 762,
+      "total": 811,
       "gameweeks": [
         {
           "gw": 1,
@@ -550,12 +582,23 @@
           "hit": 4,
           "total": 762,
           "bench": 10
+        },
+        {
+          "gw": 14,
+          "points": 49,
+          "hit": 0,
+          "total": 811,
+          "bench": 14
         }
       ],
       "chips": [
         {
           "chip": "wildcard",
           "gw": 8
+        },
+        {
+          "chip": "freehit",
+          "gw": 14
         }
       ]
     },
@@ -564,7 +607,7 @@
       "team": "Merino's muppets",
       "manager": "Floris Koenen",
       "rank": 6,
-      "total": 736,
+      "total": 779,
       "gameweeks": [
         {
           "gw": 1,
@@ -656,6 +699,13 @@
           "hit": 0,
           "total": 736,
           "bench": 7
+        },
+        {
+          "gw": 14,
+          "points": 43,
+          "hit": 0,
+          "total": 779,
+          "bench": 1
         }
       ],
       "chips": [
