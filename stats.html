@@ -162,6 +162,16 @@
   @media (prefers-reduced-motion: reduce) { .ball { display:none; } }
   @media (max-width:520px) { #navLeague { display:none !important; } nav .in { gap:14px; } }
   @media (max-width:520px) { .tk { width:62px; } .tk .lb { font-size:10px; padding:1px 4px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tk .sh { width:32px; height:32px; font-size:11px; } }
+  .reveal-btn.big { width:100%; justify-content:center; font-size:22px; padding:22px 28px; border-radius:14px; margin:6px 0 18px; gap:14px; transition:transform .15s, background .2s; }
+  .reveal-btn.big:hover { background:#17633b; transform:translateY(-2px); }
+  .reveal-btn.big .live { width:12px; height:12px; }
+  .weeks { display:grid; grid-template-columns:repeat(auto-fit,minmax(44px,1fr)); gap:6px; margin:18px 0 4px; }
+  .wk { border-radius:8px; padding:8px 4px 6px; text-align:center; color:#fff; position:relative; cursor:default; animation:pop .4s cubic-bezier(.3,1.6,.5,1) both; }
+  .wk b { display:block; font:700 18px/1 "Barlow Condensed",sans-serif; } .wk small { font-size:11px; opacity:.9; }
+  .wk .tt { position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; border-radius:8px; padding:8px 10px; font-size:13px; white-space:nowrap; display:none; pointer-events:none; z-index:4; }
+  .wk:hover .tt { display:block; }
+  .wk:nth-last-child(-n+3) .tt { left:auto; right:0; transform:none; } .wk:nth-child(-n+3) .tt { left:0; transform:none; }
+  .wk-lbl { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; margin-bottom:6px; }
 </style>
 </head>
 <body>
@@ -182,7 +192,7 @@
   <section class="awards" id="awards"></section>
 
   <section class="grid2">
-    <div class="card" id="cardCap"><h2>Captaincy</h2><p class="desc">Gemiste captainpunten: verschil met de best scorende speler uit je eigen basiself. Lager is beter.</p><div id="capRows"></div></div>
+    <div class="card" id="cardCap"><h2>Captaincy</h2><p class="desc">Captainscore: welk deel van de maximaal haalbare captainpunten je pakte, als je steeds de topscorer uit je eigen basiself als captain had gekozen. Hoger is beter.</p><div id="capRows"></div></div>
     <div class="card" id="cardEff"><h2>Managerefficiëntie</h2><p class="desc">Je score als % van het maximum met je eigen 15 spelers (beste opstelling en captain).</p><div id="effRows"></div></div>
   </section>
 
@@ -190,12 +200,12 @@
     <div class="head"><h2>Template-team</h2>
       <div class="seg"><button class="btn on" data-t="season">Seizoen</button><button class="btn" data-t="gw">Per speelronde</button><select id="gwSel" aria-label="Speelronde"></select></div></div>
     <p class="desc" id="tplDesc"></p>
-    <p><button class="btn reveal-btn" id="revealBtn"><span class="live"></span>Zie template team</button></p>
+    <button class="btn reveal-btn big" id="revealBtn"><span class="live"></span>Druk hier om template team te zien</button>
     <div class="pitch" id="pitch" hidden></div>
   </section>
 
   <section class="card" id="cmpCard"><div class="head"><h2>Vergelijk team met template</h2><span style="color:var(--muted)" id="cmpGw"></span></div>
-    <p class="desc">Kies een manager. Hoeveel lijkt zijn of haar team op het template-team van de speelronde?</p>
+    <p class="desc">Kies een manager. Elke speelronde wordt zijn of haar basiself vergeleken met het template-team van die ronde; het oordeel is gebaseerd op de gemiddelde afwijking.</p>
     <div class="seg" id="cmpPick"></div>
     <div id="cmpOut" hidden>
       <div class="verdict">
@@ -203,11 +213,11 @@
         <div><div class="v-tier" id="vTier"></div><p class="v-txt" id="vTxt"></p></div>
       </div>
       <div class="meter"><span>Leuk</span><div class="m-track"><span class="m-ball" id="mBall"><svg viewBox="-50 -50 100 100" width="100%" height="100%"><use href="#ball"/></svg></span></div><span>Saai</span></div>
-      <div class="kpis" id="kpis"></div>
+      <div class="weeks" id="weeks"></div><div class="kpis" id="kpis"></div>
       <div class="grid2" style="margin-top:20px;align-items:start">
         <div class="pitch small" id="cmpPitch"></div>
-        <div><h3>Eigen keuzes</h3><div id="cmpDiffs"></div><h3 style="margin-top:22px">Mist uit de template</h3><div id="cmpMiss" class="miss"></div>
-          <p style="color:var(--muted);font-size:14px;margin-top:18px">Gedimd = ook in template · Gekleurd = eigen keuze · Punten in deze speelronde</p></div>
+        <div><h3>Vaste eigen keuzes</h3><div id="cmpDiffs"></div><h3 style="margin-top:22px">Gemist uit de template</h3><p style="color:var(--muted);font-size:14px;margin:-4px 0 10px">Punten in de rondes dat de speler in de template zat en niet in jouw basis.</p><div id="cmpMiss" class="miss"></div>
+          <p style="color:var(--muted);font-size:14px;margin-top:18px">Seizoensteam van de manager: meest opgestelde basisspelers. Gedimd = ook in het seizoenstemplate · Gekleurd = eigen keuze · ×&nbsp;= aantal rondes in de basis</p></div>
       </div>
     </div>
   </section>
@@ -385,7 +395,7 @@ function computeStats() {
   const { teams, gws, pl, pts } = D, n = teams.length, lastGw = gws[gws.length - 1];
   const seasonPts = {}; Object.keys(D.raw.points || {}).forEach(id => seasonPts[id] = sum(gws.map(g => pts(id, g))));
   const S = { tplGw: {}, team: {} };
-  teams.forEach(t => S.team[t.id] = { capMiss: 0, capBest: 0, gross: 0, max: 0, bench: 0, benchRec: { v: -1 }, overlap: [], vsTpl: 0, chips: [], transfers: [], regret: [] });
+  teams.forEach(t => S.team[t.id] = { weeks: [], capMiss: 0, capBest: 0, capGot: 0, capMax: 0, gross: 0, max: 0, bench: 0, benchRec: { v: -1 }, overlap: [], vsTpl: 0, chips: [], transfers: [], regret: [] });
 
   // Template per speelronde
   gws.forEach(g => {
@@ -414,7 +424,7 @@ function computeStats() {
       const w = t.gw[g], h = t.hist[g] || { net: 0, gross: 0, hit: 0 }, chip = w.chip;
       // Captain
       const cm = w.cap ? w.cap.m : 2, capPts = w.cap ? pts(w.cap.id, g) : 0, top = Math.max(...w.xi.map(x => pts(x.id, g)));
-      T.capMiss += (top - capPts) * (cm - 1); if (capPts >= top) T.capBest++;
+      T.capMiss += (top - capPts) * (cm - 1); T.capGot += capPts * (cm - 1); T.capMax += top * (cm - 1); if (capPts >= top) T.capBest++;
       if (w.cap && (!bestCap || capPts * cm > bestCap.v)) bestCap = { v: capPts * cm, t, id: w.cap.id, g, tc: cm === 3 };
       // Efficiëntie
       const sq = w.squad.map(id => ({ id, p: pts(id, g) })).sort((a, b) => b.p - a.p);
@@ -432,7 +442,8 @@ function computeStats() {
       if (chip !== "bboost") { const b = sum(w.bench.map(x => pts(x.id, g))); T.bench += b; if (b > T.benchRec.v) T.benchRec = { v: b, g }; }
       // Template
       const tp = S.tplGw[g], ids = new Set(tp.xi.map(c => c.id));
-      T.overlap.push(w.xi.filter(x => ids.has(x.id)).length);
+      const ov = w.xi.filter(x => ids.has(x.id)).length;
+      T.overlap.push(ov); T.weeks.push({ g, ov, net: h.net, tpl: tp.score });
       T.vsTpl += h.net - tp.score;
       // Chips
       if (chip) {
@@ -486,7 +497,7 @@ function computeStats() {
   S.trend = []; const trendCnt = {}; teams.forEach(t => trendCnt[t.id] = 0);
   Object.entries(firstTpl).forEach(([id, tg]) => {
     id = +id;
-    const firsts = teams.map(t => ({ t, g: gws.find(g => t.gw[g].squad.includes(id)) })).filter(x => x.g !== undefined);
+    const firsts = teams.map(t => ({ t, g: gws.find(g => t.gw[g].chip !== "freehit" && t.gw[g].squad.includes(id)) })).filter(x => x.g !== undefined);
     if (!firsts.length) return;
     const eg = Math.min(...firsts.map(x => x.g)); if (eg >= tg) return;
     const by = firsts.filter(x => x.g === eg).map(x => x.t); by.forEach(t => trendCnt[t.id]++);
@@ -527,9 +538,9 @@ function renderAwards() {
 }
 
 function renderCapEff() {
-  const caps = D.teams.map(t => ({ t, ...S.team[t.id] })).sort((a, b) => a.capMiss - b.capMiss);
-  const cm = niceMax(Math.max(...caps.map(x => x.capMiss)), 10);
-  $("#capRows").innerHTML = caps.map(x => `<div class="row r3">${who(x.t)}<div class="bars">${bar(pct(x.capMiss, cm), x.t.color)}</div><div class="val"><b>${x.capMiss}</b><small>${x.capBest}/${D.gws.length} beste keuze</small></div></div>`).join("");
+  const caps = D.teams.map(t => ({ t, ...S.team[t.id], capEff: S.team[t.id].capMax ? S.team[t.id].capGot / S.team[t.id].capMax * 100 : 0 })).sort((a, b) => b.capEff - a.capEff || a.capMiss - b.capMiss);
+  const clo = Math.max(0, Math.floor((Math.min(...caps.map(x => x.capEff)) - 10) / 10) * 10);
+  $("#capRows").innerHTML = caps.map(x => `<div class="row r3">${who(x.t)}<div class="bars">${bar(pct(x.capEff - clo, 100 - clo), x.t.color)}</div><div class="val"><b>${f1(x.capEff)}%</b><small>${x.capMiss} pnt gemist · ${x.capBest}/${D.gws.length} beste keuze</small></div></div>`).join("");
   const eff = [...caps].sort((a, b) => b.eff - a.eff);
   const lo = Math.max(0, Math.floor((Math.min(...eff.map(x => x.eff)) - 5) / 10) * 10);
   $("#effRows").innerHTML = eff.map(x => `<div class="row r3">${who(x.t)}<div class="bars">${bar(pct(x.eff - lo, 100 - lo), x.t.color)}</div><div class="val"><b>${f1(x.eff)}%</b><small>${x.max - x.gross} pnt laten liggen</small></div></div>`).join("");
@@ -604,12 +615,12 @@ addEventListener("keydown", e => { if (e.key === "Escape" && tv.classList.contai
 /* Vergelijk team met template */
 let typeTimer;
 function renderComparePick() {
-  $("#cmpGw").textContent = "GW" + S.lastGw;
+  $("#cmpGw").textContent = `Seizoen · GW${D.gws[0]}–${S.lastGw}`;
   $("#cmpPick").innerHTML = D.teams.map(t => `<button class="btn pick" data-m="${t.id}"><span class="dot" style="background:${t.color}"></span>${esc(t.name)}</button>`).join("");
   document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { document.querySelectorAll("[data-m]").forEach(x => x.classList.toggle("on", x === b)); compare(+b.dataset.m); });
 }
 function compare(id) {
-  const t = D.teams.find(x => x.id === id), T = S.team[id], g = S.lastGw, tp = S.tplGw[g], pts = D.pts;
+  const t = D.teams.find(x => x.id === id), T = S.team[id], pts = D.pts, gws = D.gws;
   $("#cmpOut").hidden = false;
   const o = Math.round(T.overlapPct), p = Math.round(T.vsTpl), tier = CONFIG.tiers.find(x => o >= x.min);
   const tail = p >= 10 ? ` En het werkt nog ook: ${sg(p)} punten ten opzichte van de template.`
@@ -624,17 +635,32 @@ function compare(id) {
   const ball = $("#mBall"), tw = ball.parentElement.getBoundingClientRect().width, x = o / 100 * tw;
   ball.animate([{ left: "0px", transform: "translate(-50%,-50%) rotate(0deg)" }, { left: x + "px", transform: `translate(-50%,-50%) rotate(${x / 15 * 57.3}deg)` }], { duration: reduced ? 1 : 1400, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
 
-  const w = t.gw[g], tids = new Set(tp.xi.map(c => c.id)), xi = w.xi.map(x => x.id);
-  const same = xi.filter(id => tids.has(id)), diffs = xi.filter(id => !tids.has(id)), miss = tp.xi.map(c => c.id).filter(id => !xi.includes(id));
-  const dPts = sum(diffs.map(id => pts(id, g))), mPts = sum(miss.map(id => pts(id, g)));
-  $("#kpis").innerHTML = [["Overlap GW" + g, `${same.length}/11`], ["Seizoensgemiddelde", `${o}%`], ["Eigen keuzes vs. gemist", `${dPts} – ${mPts}`], ["T.o.v. template (seizoen)", `<span class="${p >= 0 ? "pos" : "neg"}">${sg(p)}</span>`]]
+  // Weekstrook: overlap per speelronde, kleur van leuk (rood) naar saai (grijs)
+  const mix = (a, b, f) => a.map((v, k) => Math.round(v + (b[k] - v) * f));
+  const col = f => { const r = [196, 38, 90], y = [233, 185, 73], g = [143, 155, 147]; const c = f < .5 ? mix(r, y, f * 2) : mix(y, g, (f - .5) * 2); return `rgb(${c.join(",")})`; };
+  $("#weeks").innerHTML = T.weeks.map((w, k) => { const d = w.net - w.tpl;
+    return `<div class="wk" style="background:${col(w.ov / 11)};animation-delay:${600 + k * 70}ms"><b>${w.ov}</b><small>GW${w.g}</small><span class="tt">GW${w.g}: ${w.ov}/11 gelijk aan template<br>${esc(t.name)} ${w.net} – template ${w.tpl} (<span style="color:${d >= 0 ? "#7fd3a3" : "#ff9a9a"}">${sg(d)}</span>)</span></div>`; }).join("");
+
+  const minW = [...T.weeks].sort((a, b) => a.ov - b.ov || b.g - a.g)[0], maxW = [...T.weeks].sort((a, b) => b.ov - a.ov || b.g - a.g)[0];
+  $("#kpis").innerHTML = [["Gem. overlap per week", `${f1(mean(T.overlap))}/11`], ["Meest afwijkende week", `GW${minW.g} · ${minW.ov}/11`], ["Meest template-achtig", `GW${maxW.g} · ${maxW.ov}/11`], ["T.o.v. template (seizoen)", `<span class="${p >= 0 ? "pos" : "neg"}">${sg(p)}</span>`]]
     .map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  // Seizoensteam van de manager vs. seizoenstemplate
+  const app = {}, got = {};
+  gws.forEach(g => t.gw[g].xi.forEach(x => { app[x.id] = (app[x.id] || 0) + 1; got[x.id] = (got[x.id] || 0) + pts(x.id, g) * Math.max(1, x.m); }));
+  const myXI = buildXI(Object.keys(app).map(k => ({ id: +k, own: app[k], tie: got[k] })).sort((a, b) => b.own - a.own || b.tie - a.tie || a.id - b.id));
+  const tplIds = new Set(S.tplSeason.xi.map(c => c.id)), myIds = new Set(myXI.map(c => c.id));
   let order = 0;
-  const tok = id => { const d = !tids.has(id), delay = d ? 900 + (order++) * 180 : 300 + Math.random() * 400, cap = w.cap && w.cap.id === id;
-    return `<div class="pl pop ${d ? "d" : "t"}" style="animation-delay:${delay}ms"><div class="shirt" style="${d ? `background:${t.color};color:#fff` : ""}">${esc(D.pl(id).c)}${cap ? '<span class="c">C</span>' : ""}</div><div class="nm">${playerName(id)}</div><br><span class="ow"><b>${pts(id, g)}</b> pnt</span></div>`; };
-  $("#cmpPitch").innerHTML = [4, 3, 2, 1].map(k => `<div class="line-up">${xi.filter(id => D.pl(id).t === k).map(tok).join("")}</div>`).join("");
-  $("#cmpDiffs").innerHTML = diffs.length ? diffs.map(id => `<div class="drow"><span>${playerName(id)} <small>${esc(D.pl(id).c)}</small></span><b>${pts(id, g)} pnt</b></div>`).join("") : '<p class="desc">Geen enkele. Echt niet één.</p>';
-  $("#cmpMiss").innerHTML = miss.map(id => `<span>${playerName(id)} · ${pts(id, g)}</span>`).join("") || "Niets, de complete template.";
+  const tok = c => { const d = !tplIds.has(c.id), delay = d ? 1100 + (order++) * 180 : 400 + Math.random() * 400;
+    return `<div class="pl pop ${d ? "d" : "t"}" style="animation-delay:${delay}ms"><div class="shirt" style="${d ? `background:${t.color};color:#fff` : ""}">${esc(D.pl(c.id).c)}</div><div class="nm">${playerName(c.id)}</div><br><span class="ow"><b>${c.own}×</b> · ${got[c.id]} pnt</span></div>`; };
+  $("#cmpPitch").innerHTML = [4, 3, 2, 1].map(k => `<div class="line-up">${myXI.filter(c => D.pl(c.id).t === k).map(tok).join("")}</div>`).join("");
+  const diffs = myXI.filter(c => !tplIds.has(c.id)).sort((a, b) => b.own - a.own);
+  $("#cmpDiffs").innerHTML = diffs.length ? diffs.map(c => `<div class="drow"><span>${playerName(c.id)} <small>${esc(D.pl(c.id).c)} · ${c.own}×</small></span><b>${got[c.id]} pnt</b></div>`).join("") : '<p class="desc">Geen enkele. Echt niet één.</p>';
+  const miss = S.tplSeason.xi.filter(c => !myIds.has(c.id)).map(c => {
+    const v = sum(gws.filter(g => S.tplGw[g].xi.some(x => x.id === c.id) && !t.gw[g].xi.some(x => x.id === c.id)).map(g => pts(c.id, g)));
+    return { id: c.id, v };
+  }).sort((a, b) => b.v - a.v);
+  $("#cmpMiss").innerHTML = miss.map(m => `<span>${playerName(m.id)} · ${m.v}</span>`).join("") || "Niets, de complete template.";
 }
 
 function renderDev() {
