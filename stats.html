@@ -172,10 +172,18 @@
   .wk:hover .tt { display:block; }
   .wk:nth-last-child(-n+3) .tt { left:auto; right:0; transform:none; } .wk:nth-child(-n+3) .tt { left:0; transform:none; }
   .wk-lbl { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; margin-bottom:6px; }
+  .upd { text-align:right; color:var(--muted); font-size:14px; gap:0; } .upd b { display:block; color:var(--ink); font:700 22px "Barlow Condensed",sans-serif; letter-spacing:.04em; }
+  @media (max-width:760px) { .upd { text-align:left; } }
+  nav .logo { margin-right: 0 !important; }
+  .navsp { flex: 1; }
+  #leagueSel { background: #22322a; color: #fff; border: 1px solid #3a4c42; border-radius: 8px; padding: 6px 30px 6px 10px; font: 700 18px "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; appearance: none; -webkit-appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, #7fd3a3 50%), linear-gradient(135deg, #7fd3a3 50%, transparent 50%); background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+  #leagueSel option { color: #14201a; background: #fff; text-transform: none; }
+  @media (max-width: 520px) { nav .logo { display: none; } nav .in { gap: 10px !important; padding: 0 12px; } #leagueSel { font-size: 13px; max-width: 132px; padding-right: 24px; } nav a { font-size: 13px !important; letter-spacing: .04em !important; } }
 </style>
 </head>
 <body>
-<nav><div class="in"><div class="logo">FPL <span>·</span> <span id="navLeague" style="color:inherit">Competitie</span></div><a href="index.html">Standen</a><a href="stats.html" class="on">Statistieken</a></div></nav>
+<nav><div class="in"><div class="logo">FPL <span>·</span></div><select id="leagueSel" aria-label="Kies competitie"></select><span class="navsp"></span><a href="index.html" id="navStand">Standen</a><a href="stats.html" id="navStats" class="on">Statistieken</a></div></nav>
 <main class="wrap">
   <div class="top">
     <div>
@@ -183,7 +191,7 @@
       <h1>Statistieken</h1>
       <p class="sub" id="sub">Data laden…</p>
     </div>
-    <div class="refresh"><button class="btn primary" id="refreshBtn"><span class="ic">↻</span> Ververs data</button><span id="status"></span></div>
+    <div class="refresh upd"><span>Data bijgewerkt</span><b id="updTime">–</b><span id="status">Elke avond rond 23:30 automatisch</span></div>
   </div>
 
   <div id="noData" class="card" hidden><h2>Nog geen opstellingsdata</h2><p class="desc">De statistieken hebben de opstellingen per speelronde nodig. Die staan nog niet in <code>data.json</code>. Start in GitHub de workflow <b>Update FPL data</b> (Actions → Run workflow) of wacht op de automatische update van 23:30.</p></div>
@@ -241,7 +249,7 @@
   </section>
 
   <section class="grid2">
-    <div class="card"><h2>Differentials</h2><p class="desc">Spelers die maximaal 2 managers in hun basis hadden, gesorteerd op punten voor hun eigenaar(s), captainpunten inbegrepen.</p><table id="diffTbl"></table></div>
+    <div class="card"><h2>Differentials</h2><p class="desc" id="diffDesc">Spelers die maximaal 2 managers in hun basis hadden, gesorteerd op punten voor hun eigenaar(s), captainpunten inbegrepen.</p><table id="diffTbl"></table></div>
     <div class="card" id="cardTrend"><h2>Trendsetters</h2><p class="desc">Wie had een speler het eerst die later in het template-team van een speelronde kwam?</p><div id="trendRows"></div><div class="tblw"><table id="trendTbl" style="margin-top:16px"></table></div></div>
   </section>
   </div>
@@ -266,6 +274,7 @@ const CONFIG = {
     6189806: { name: "Wes",    color: "#0e8799" },
     5673636: { name: "Roel",   color: "#c4265a" },
     3454185: { name: "Floris", color: "#5a9410" },
+    3116950: { name: "Borus",  color: "#7048e8" },
   },
   fallbackColors: ["#1f4fd8", "#b86e00", "#7048e8", "#0e8799", "#c4265a", "#5a9410", "#555"],
   diffMaxOwners: 2,       // differential = max. zoveel managers
@@ -290,6 +299,23 @@ const CONFIG = {
 };
 const CHIP = { bboost: "BB", "3xc": "TC", freehit: "FH", wildcard: "WC", manager: "AM" };
 const POSN = { 1: "Doelman", 2: "Verdediger", 3: "Middenvelder", 4: "Aanvaller" };
+
+/* ============ Competities ============ */
+const LEAGUES = [   // eerste = standaard
+  { id: 624478, name: "Sit down comedy", file: "data.json", quarters: true, diffMaxOwners: 2 },
+  { id: 806733, name: "Nuenen vedettes", file: "data-806733.json", quarters: false, diffMaxOwners: 1 },
+];
+const LEAGUE = LEAGUES.find(l => String(l.id) === new URLSearchParams(location.search).get("league")) || LEAGUES[0];
+CONFIG.dataUrl = LEAGUE.file;
+CONFIG.diffMaxOwners = LEAGUE.diffMaxOwners;
+(function leagueNav() {
+  const q = LEAGUE === LEAGUES[0] ? "" : "?league=" + LEAGUE.id;
+  document.getElementById("navStand").href = "index.html" + q;
+  document.getElementById("navStats").href = "stats.html" + q;
+  const sel = document.getElementById("leagueSel");
+  sel.innerHTML = LEAGUES.map(l => `<option value="${l.id}" ${l === LEAGUE ? "selected" : ""}>${l.name}</option>`).join("");
+  sel.onchange = () => { const l = LEAGUES.find(x => String(x.id) === sel.value); location.href = location.pathname + (l === LEAGUES[0] ? "" : "?league=" + l.id); };
+})();
 
 /* ============ Helpers ============ */
 const $ = s => document.querySelector(s);
@@ -514,7 +540,6 @@ function bar(w, color, cls = "") { return `<div class="track ${cls}"><div class=
 const playerName = id => esc(D.pl(id).n);
 
 function renderHeader() {
-  $("#navLeague").textContent = D.league;
   $("#eyebrow").textContent = `Fantasy Premier League ${CONFIG.season} · ${D.league}`;
   $("#sub").textContent = D.hasPicks ? `Na GW${S.lastGw} (${D.gws.length} speelrondes).` : "Wachten op opstellingsdata.";
 }
@@ -696,6 +721,7 @@ function renderBenchChips() {
 function gwsBench(t) { return D.gws.filter(g => t.gw[g].chip !== "bboost").map(g => ({ t, g, v: sum(t.gw[g].bench.map(x => D.pts(x.id, g))) })); }
 
 function renderDiffTrend() {
+  $("#diffDesc").textContent = `Spelers die ${CONFIG.diffMaxOwners === 1 ? "maar 1 manager" : "maximaal " + CONFIG.diffMaxOwners + " managers"} in de basis had${CONFIG.diffMaxOwners === 1 ? "" : "den"}, gesorteerd op punten voor de eigenaar(s), captainpunten inbegrepen.`;
   $("#diffTbl").innerHTML = `<tr><th>Speler</th><th>Eigenaar(s)</th><th class="num">Punten</th></tr>` +
     (S.diffs.slice(0, 6).map(d => `<tr><td>${playerName(d.id)} <span class="tag">${esc(D.pl(d.id).c)}</span></td><td>${d.owners.map(who).join("")}</td><td class="num"><b>${d.v}</b></td></tr>`).join("") || `<tr><td colspan="3" style="color:var(--muted)">Geen differentials gevonden.</td></tr>`);
   const rows = D.teams.map(t => ({ t, v: S.trendCnt[t.id] })).sort((a, b) => b.v - a.v), tm = Math.max(1, rows[0].v);
@@ -707,25 +733,21 @@ function renderDiffTrend() {
 
 /* ============ Laden ============ */
 async function load() {
-  const btn = $("#refreshBtn"), status = $("#status");
-  btn.classList.add("spin"); btn.disabled = true; status.textContent = "Laden…";
   try {
     const r = await fetch(CONFIG.dataUrl + "?t=" + Date.now(), { cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
-    const first = !D;
     D = process(await r.json());
     $("#noData").hidden = D.hasPicks; $("#content").hidden = !D.hasPicks;
     if (D.hasPicks) {
       S = computeStats();
       renderHeader(); renderAwards(); renderCapEff(); renderTemplate(); renderComparePick(); renderDev(); renderTransfers(); renderBenchChips(); renderDiffTrend();
-      if (first) ["cardCap", "cardEff", "cardDev", "cardBench", "cardTrend"].forEach(id => io.observe(document.getElementById(id)));
+      ["cardCap", "cardEff", "cardDev", "cardBench", "cardTrend"].forEach(id => io.observe(document.getElementById(id)));
     } else renderHeader();
-    status.textContent = "Data van " + new Date(D.updated).toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short" });
+    $("#updTime").textContent = new Date(D.raw.fetched || D.updated).toLocaleString("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   } catch (e) {
-    console.error(e); status.textContent = "Fout bij laden: " + e.message;
-  } finally { btn.classList.remove("spin"); btn.disabled = false; }
+    console.error(e); $("#status").textContent = "Fout bij laden: " + e.message;
+  }
 }
-$("#refreshBtn").onclick = load;
 load();
 </script>
 </body>
